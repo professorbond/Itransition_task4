@@ -5,7 +5,7 @@ namespace Rps.Domain;
 public sealed class MoveSet
 {
     private const int Min = 3;
-    public const int Max = 17;
+    public const int Max = 21;
     public const int MaxNameLength = 24;
 
     public static IReadOnlyList<int> AllowedCounts { get; } =

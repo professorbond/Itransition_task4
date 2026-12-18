@@ -65,7 +65,7 @@
   "settings.confirm.yes": "Remove",
   "settings.confirm.no": "Cancel",
 
-  "error.InvalidCount": "The number of moves must be odd, from 3 to 17.",
+  "error.InvalidCount": "The number of moves must be odd, from 3 to 21.",
   "error.EmptyName": "A move needs a name.",
   "error.NameTooLong": "A name can have at most 24 characters.",
   "error.Duplicate": "Names must differ, letter case is ignored.",
