@@ -8,5 +8,7 @@ public enum UiIconName
     Copy,
     Check,
     Send,
-    Reset
+    Reset,
+    Minus,
+    Plus
 }

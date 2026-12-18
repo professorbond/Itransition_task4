@@ -20,6 +20,8 @@ public partial class UiIcon
         UiIconName.Check => "M5 12.5l4.5 4.5L19 7.5",
         UiIconName.Send => "M4 12h15M13 6l6 6-6 6",
         UiIconName.Reset => "M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5",
+        UiIconName.Minus => "M5 12h14",
+        UiIconName.Plus => "M12 5v14M5 12h14",
         _ => ""
     };
 

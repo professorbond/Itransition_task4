@@ -7,7 +7,7 @@
     <h1>@Loc["settings.title"]</h1>
     <p class="lead">@Loc["settings.lead"]</p>
 
-    <MoveCountSwitch Value="rows.Count" Disabled="busy" ValueChanged="ChangeCountAsync" />
+    <MoveCounter Value="rows.Count" Disabled="busy" ValueChanged="ChangeCountAsync" />
 
     <div class="status-line" role="status">
         @if (busy)

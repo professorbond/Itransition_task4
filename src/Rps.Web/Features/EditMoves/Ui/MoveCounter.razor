@@ -1,0 +1,19 @@
+@inherits LocalizedComponentBase
+
+<div class="move-counter">
+    <label class="label" for="move-count">@Loc["settings.count"]</label>
+    <div class="stepper">
+        <button type="button" class="stepper-button" disabled="@(Disabled || Value <= MoveSet.Min)"
+                aria-label="@Loc["settings.fewer"]" title="@Loc["settings.fewer"]" @onclick="() => ChangeAsync(Value - 2)">
+            <UiIcon Name="UiIconName.Minus" Size="16" />
+        </button>
+        <input id="move-count" class="stepper-input" type="number" inputmode="numeric"
+               min="@MoveSet.Min" max="@MoveSet.Max" step="2" disabled="@Disabled"
+               @bind="draft" @bind:event="onchange" @bind:after="ApplyDraftAsync" />
+        <button type="button" class="stepper-button" disabled="@(Disabled || Value >= MoveSet.Max)"
+                aria-label="@Loc["settings.more"]" title="@Loc["settings.more"]" @onclick="() => ChangeAsync(Value + 2)">
+            <UiIcon Name="UiIconName.Plus" Size="16" />
+        </button>
+    </div>
+    <span class="muted move-counter-hint">@Loc.Format("settings.countHint", MoveSet.Min, MoveSet.Max)</span>
+</div>

@@ -4,12 +4,9 @@ namespace Rps.Domain;
 
 public sealed class MoveSet
 {
-    private const int Min = 3;
-    public const int Max = 21;
+    public const int Min = 3;
+    public const int Max = 51;
     public const int MaxNameLength = 24;
-
-    public static IReadOnlyList<int> AllowedCounts { get; } =
-        Enumerable.Range(Min, Max - Min + 1).Where(IsAllowedCount).ToArray();
 
     private MoveSet(IReadOnlyList<Move> moves) => Moves = moves;
 
@@ -20,6 +17,12 @@ public sealed class MoveSet
     public IReadOnlyList<string> Names => Moves.Select(move => move.Name).ToArray();
 
     public static bool IsAllowedCount(int count) => count is >= Min and <= Max && count % 2 == 1;
+
+    public static int ClosestAllowedCount(int count)
+    {
+        var clamped = Math.Clamp(count, Min, Max);
+        return clamped % 2 == 1 ? clamped : clamped + 1;
+    }
 
     public static bool TryCreate(IEnumerable<string> names, [NotNullWhen(true)] out MoveSet? set, out MoveSetError error)
     {
