@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\Rps.Domain\Rps.Domain.csproj" />
+    <EmbeddedResource Include="Prompts\*.md" LogicalName="Rps.Ai.Prompts.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
