@@ -1,0 +1,22 @@
+@inherits LocalizedComponentBase
+
+<ol class="feed" aria-live="polite">
+    @if (Messages.Count == 0 && !Busy)
+    {
+        <li class="feed-entry feed-empty"><p class="muted">@Loc["assistant.empty"]</p></li>
+    }
+    @foreach (var message in Messages)
+    {
+        <li class="@($"feed-entry {(message.FromUser ? "is-user" : "is-assistant")} {(message.ErrorKey is null ? "" : "is-failed")}")">
+            <span class="label">@Loc[message.FromUser ? "assistant.you" : "assistant.bot"]</span>
+            <p>@(message.ErrorKey is null ? message.Text : Loc[message.ErrorKey])</p>
+        </li>
+    }
+    @if (Busy)
+    {
+        <li class="feed-entry is-assistant">
+            <span class="label">@Loc["assistant.bot"]</span>
+            <p class="muted">@Loc["assistant.thinking"]</p>
+        </li>
+    }
+</ol>

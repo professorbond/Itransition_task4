@@ -1,0 +1,39 @@
+@page "/assistant"
+@using Rps.Contracts
+@inherits LocalizedComponentBase
+
+<PageTitle>@Loc["assistant.title"] · @Loc["app.title"]</PageTitle>
+
+<section class="section section-narrow">
+    <h1>@Loc["assistant.title"]</h1>
+    <p class="lead">@Loc["assistant.lead"]</p>
+
+    <ChatFeed Messages="messages" Busy="busy" />
+
+    <form class="ask-form" @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+        <MudTextField T="string"
+                      @bind-Value="question"
+                      Immediate="true"
+                      Label="@Loc["assistant.label"]"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      MaxLength="AskRequest.MaxQuestionLength"
+                      Disabled="busy"
+                      Class="ask-field" />
+        <button type="submit" class="button button-primary" disabled="@(busy || string.IsNullOrWhiteSpace(question))">
+            <span>@Loc["assistant.send"]</span>
+            <UiIcon Name="UiIconName.Send" Size="16" />
+        </button>
+    </form>
+
+    <div class="quick-questions">
+        <span class="label">@Loc["assistant.examples"]</span>
+        <ul>
+            @foreach (var example in QuickQuestions)
+            {
+                var text = example;
+                <li><button type="button" class="link-button" disabled="@busy" @onclick="() => AskAsync(text)">@text</button></li>
+            }
+        </ul>
+    </div>
+</section>
