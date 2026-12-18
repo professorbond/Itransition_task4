@@ -1,0 +1,63 @@
+@inherits LocalizedComponentBase
+
+<table class="fair-table">
+    <tbody>
+        <tr>
+            <th scope="row">@Loc["fair.hash"]</th>
+            <td>
+                @if (Commit is null)
+                {
+                    <span class="muted">@Loc["fair.waiting"]</span>
+                }
+                else
+                {
+                    <code class="mono">@Commit</code>
+                }
+            </td>
+            <td class="fair-action">
+                @if (Commit is not null)
+                {
+                    <CopyButton Text="@Commit" Label="@Loc["fair.hash"]" />
+                }
+            </td>
+        </tr>
+        <tr>
+            <th scope="row">@Loc["fair.key"]</th>
+            <td>
+                @if (Key is null)
+                {
+                    <span class="muted">@Loc["fair.afterMove"]</span>
+                }
+                else
+                {
+                    <code class="mono is-revealed">@Key</code>
+                }
+            </td>
+            <td class="fair-action">
+                @if (Key is not null)
+                {
+                    <CopyButton Text="@Key" Label="@Loc["fair.key"]" />
+                }
+            </td>
+        </tr>
+        <tr>
+            <th scope="row">@Loc["fair.move"]</th>
+            <td>
+                @if (Move is null)
+                {
+                    <span class="muted">@Loc["fair.afterMove"]</span>
+                }
+                else
+                {
+                    <code class="mono is-revealed">@Move</code>
+                }
+            </td>
+            <td class="fair-action">
+                @if (Move is not null)
+                {
+                    <CopyButton Text="@Move" Label="@Loc["fair.move"]" />
+                }
+            </td>
+        </tr>
+    </tbody>
+</table>

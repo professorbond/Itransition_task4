@@ -1,0 +1,38 @@
+@page "/"
+@inherits LocalizedComponentBase
+
+<PageTitle>@Loc["app.title"]</PageTitle>
+
+<section class="section">
+    <h1>@Loc["game.title"]</h1>
+    <p class="lead">@Loc["game.lead"]</p>
+
+    @if (errorKey is not null)
+    {
+        <p class="notice" role="alert">
+            @Loc[errorKey]
+            <button type="button" class="link-button" @onclick="StartRoundAsync">@Loc["game.retry"]</button>
+        </p>
+    }
+
+    <DuelBoard PlayerMove="PlayerMove" ComputerMove="ComputerMove" Outcome="result?.Outcome" />
+
+    @if (result is null)
+    {
+        <h2 class="label section-label">@Loc["game.choose"]</h2>
+        <MovePicker Moves="State.Moves" Disabled="@(roundId is null || busy)" OnPick="PickAsync" />
+    }
+    else
+    {
+        <div class="actions">
+            <button type="button" class="button button-primary" @onclick="StartRoundAsync">@Loc["game.again"]</button>
+        </div>
+    }
+</section>
+
+<section class="section" aria-labelledby="fair-title">
+    <h2 id="fair-title">@Loc["fair.title"]</h2>
+    <p class="lead">@Loc["fair.lead"]</p>
+    <FairnessTable Commit="@commit" Key="@(result?.Key)" Move="@(result?.ComputerMove)" />
+    <VerifyPanel Commit="@commit" Key="@(result?.Key)" Move="@(result?.ComputerMove)" />
+</section>

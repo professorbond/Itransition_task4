@@ -1,0 +1,11 @@
+<div class="move-grid">
+    @for (var i = 0; i < Moves.Count; i++)
+    {
+        var index = i;
+        var move = Moves[i];
+        <button type="button" class="move-button" disabled="@Disabled" @onclick="() => OnPick.InvokeAsync(index)">
+            <MoveIcon Move="move" Size="48" />
+            <span class="move-button-name">@move.Name</span>
+        </button>
+    }
+</div>

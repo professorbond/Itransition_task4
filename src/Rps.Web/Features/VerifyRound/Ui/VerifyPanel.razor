@@ -1,0 +1,27 @@
+@inherits LocalizedComponentBase
+
+<div class="verify">
+    <h3>@Loc["verify.title"]</h3>
+    <p class="muted">@Loc["verify.how"]</p>
+
+    <div class="verify-fields">
+        <MudTextField T="string" @bind-Value="hash" @bind-Value:after="ResetResult" Immediate="true"
+                      Label="@Loc["fair.hash"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mono-field" />
+        <MudTextField T="string" @bind-Value="key" @bind-Value:after="ResetResult" Immediate="true"
+                      Label="@Loc["fair.key"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mono-field" />
+        <MudTextField T="string" @bind-Value="move" @bind-Value:after="ResetResult" Immediate="true"
+                      Label="@Loc["fair.move"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </div>
+
+    <div class="actions">
+        <button type="button" class="button" disabled="@(Commit is null)" @onclick="FillFromRound">@Loc["verify.fill"]</button>
+        <button type="button" class="button button-primary" disabled="@(!CanVerify)" @onclick="Verify">@Loc["verify.run"]</button>
+    </div>
+
+    @if (matched is { } isMatch)
+    {
+        <p class="@($"verify-result {(isMatch ? "is-match" : "is-mismatch")}")" role="status">
+            @Loc[isMatch ? "verify.match" : "verify.mismatch"]
+        </p>
+    }
+</div>

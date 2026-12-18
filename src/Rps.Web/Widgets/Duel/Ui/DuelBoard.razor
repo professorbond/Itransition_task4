@@ -1,0 +1,48 @@
+@inherits LocalizedComponentBase
+
+<div class="duel">
+    <div class="duel-slot">
+        <span class="label">@Loc["game.you"]</span>
+        <div class="duel-icon">
+            @if (PlayerMove is null)
+            {
+                <span class="duel-empty" aria-hidden="true"></span>
+            }
+            else
+            {
+                <MoveIcon Move="PlayerMove" Size="88" />
+            }
+        </div>
+        <span class="duel-name">@(PlayerMove?.Name ?? Loc["game.notChosen"])</span>
+    </div>
+
+    <div class="duel-verdict" aria-live="polite">
+        @if (Outcome is { } outcome)
+        {
+            <p class="@($"verdict verdict-{outcome.ToString().ToLowerInvariant()}")" @key="ResultKey">
+                <span class="verdict-title">@Loc[$"game.{outcome.ToString().ToLowerInvariant()}"]</span>
+                <span class="verdict-detail">@Explanation</span>
+            </p>
+        }
+        else
+        {
+            <p class="verdict verdict-pending">
+                <span class="verdict-title">@Loc["game.pending"]</span>
+            </p>
+        }
+    </div>
+
+    <div class="duel-slot duel-slot-computer">
+        <span class="label">@Loc["game.computer"]</span>
+        @if (ComputerMove is null)
+        {
+            <div class="duel-icon"><span class="duel-empty duel-sealed" aria-hidden="true"></span></div>
+            <span class="duel-name">@Loc["game.sealed"]</span>
+        }
+        else
+        {
+            <div class="duel-icon is-revealed" @key="ResultKey"><MoveIcon Move="ComputerMove" Size="88" /></div>
+            <span class="duel-name is-revealed">@ComputerMove.Name</span>
+        }
+    </div>
+</div>
