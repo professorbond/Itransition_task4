@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Rps.Domain/Rps.Domain.csproj" />
+    <Project Path="src/Rps.Contracts/Rps.Contracts.csproj" />
+    <Project Path="src/Rps.Ai/Rps.Ai.csproj" />
+    <Project Path="src/Rps.Api/Rps.Api.csproj" />
+    <Project Path="src/Rps.Web/Rps.Web.csproj" />
+  </Folder>
+</Solution>
