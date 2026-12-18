@@ -1,0 +1,9 @@
+@inherits LocalizedComponentBase
+
+<div class="language-switch" role="group" aria-label="@Loc["nav.language"]">
+    @foreach (var language in SupportedLanguages)
+    {
+        var option = language;
+        <button type="button" aria-pressed="@IsPressed(option)" @onclick="() => Loc.SetLanguage(option)">@option.ToUpperInvariant()</button>
+    }
+</div>

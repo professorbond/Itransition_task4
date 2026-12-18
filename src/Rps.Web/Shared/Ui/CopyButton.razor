@@ -1,0 +1,6 @@
+@inherits LocalizedComponentBase
+
+<button type="button" class="button button-small copy-button" @onclick="CopyAsync" aria-label="@AccessibleLabel">
+    <UiIcon Name="@(state == CopyState.Copied ? UiIconName.Check : UiIconName.Copy)" Size="16" />
+    <span>@Loc[StateKey]</span>
+</button>

@@ -1,0 +1,23 @@
+@inherits LayoutComponentBase
+
+<MudThemeProvider Theme="theme" IsDarkMode="false" />
+<MudPopoverProvider />
+<MudDialogProvider CloseOnEscapeKey="true" />
+
+<div class="page">
+    <header class="site-header">
+        <div class="container site-header-inner">
+            <a class="wordmark" href="">@Loc["app.title"]</a>
+            <nav class="site-nav" aria-label="@Loc["nav.label"]">
+                <NavLink href="" Match="NavLinkMatch.All">@Loc["nav.game"]</NavLink>
+                <NavLink href="settings">@Loc["nav.settings"]</NavLink>
+                <NavLink href="assistant">@Loc["nav.assistant"]</NavLink>
+            </nav>
+            <LanguageSwitch />
+        </div>
+    </header>
+
+    <main class="container site-main">
+        @Body
+    </main>
+</div>

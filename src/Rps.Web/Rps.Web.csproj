@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <PropertyGroup>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+    <PackageReference Include="MudBlazor" />
+    <ProjectReference Include="..\Rps.Domain\Rps.Domain.csproj" />
+    <ProjectReference Include="..\Rps.Contracts\Rps.Contracts.csproj" />
+  </ItemGroup>
+</Project>
