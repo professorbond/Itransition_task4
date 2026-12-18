@@ -1,0 +1,11 @@
+@if (Move.StandardIcon is { } source)
+{
+    <img class="move-icon" src="@source" width="@Size" height="@Size" alt="" />
+}
+else
+{
+    <svg class="move-icon move-glyph" viewBox="0 0 48 48" width="@Size" height="@Size" aria-hidden="true" focusable="false">
+        <path d="@Glyph.Shape" />
+        <text x="24" y="24.5" class="@(Glyph.Accent ? "is-accent" : null)">@Glyph.Initials</text>
+    </svg>
+}
