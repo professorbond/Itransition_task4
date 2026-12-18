@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>rps-game-api</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Bogus" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" />
+    <ProjectReference Include="..\Rps.Domain\Rps.Domain.csproj" />
+    <ProjectReference Include="..\Rps.Contracts\Rps.Contracts.csproj" />
+    <ProjectReference Include="..\Rps.Ai\Rps.Ai.csproj" />
+    <ProjectReference Include="..\Rps.Web\Rps.Web.csproj" />
+  </ItemGroup>
+</Project>
