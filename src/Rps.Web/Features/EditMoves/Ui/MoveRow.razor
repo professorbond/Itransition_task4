@@ -1,0 +1,34 @@
+@inherits LocalizedComponentBase
+
+<li class="@RowClass" data-drag-row
+    @ondragenter="HandleDragEnter"
+    @ondragover:preventDefault
+    @ondrop="HandleDrop">
+    <div class="move-row-main">
+        <span class="drag-handle" draggable="true" data-drag-handle="@Index" title="@Loc["settings.drag"]"
+              @ondragstart="HandleDragStart" @ondragend="HandleDragEnd">
+            <UiIcon Name="UiIconName.Grip" />
+        </span>
+        <span class="move-number">@(Index + 1)</span>
+        <MoveIcon Move="Move" Size="32" />
+        <MudTextField T="string"
+                      Value="@Move.Name"
+                      ValueChanged="@(name => OnRename.InvokeAsync(name ?? ""))"
+                      Label="@Loc["settings.name"]"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      MaxLength="MoveSet.MaxNameLength"
+                      Class="move-name" />
+        <button type="button" class="icon-button" disabled="@(Index == 0)"
+                aria-label="@Loc.Format("settings.up", Move.Name)" title="@Loc.Format("settings.up", Move.Name)"
+                @onclick="() => OnReorder.InvokeAsync(Index - 1)">
+            <UiIcon Name="UiIconName.ArrowUp" />
+        </button>
+        <button type="button" class="icon-button" disabled="@(Index == Count - 1)"
+                aria-label="@Loc.Format("settings.down", Move.Name)" title="@Loc.Format("settings.down", Move.Name)"
+                @onclick="() => OnReorder.InvokeAsync(Index + 1)">
+            <UiIcon Name="UiIconName.ArrowDown" />
+        </button>
+    </div>
+    <p class="move-beats">@Loc.Format("settings.beats", string.Join(", ", Beats))</p>
+</li>

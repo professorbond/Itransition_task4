@@ -1,0 +1,55 @@
+@page "/settings"
+@inherits LocalizedComponentBase
+
+<PageTitle>@Loc["settings.title"] · @Loc["app.title"]</PageTitle>
+
+<section class="section">
+    <h1>@Loc["settings.title"]</h1>
+    <p class="lead">@Loc["settings.lead"]</p>
+
+    <MoveCountSwitch Value="rows.Count" Disabled="busy" ValueChanged="ChangeCountAsync" />
+
+    <div class="status-line" role="status">
+        @if (busy)
+        {
+            <span class="muted">@Loc["settings.loading"]</span>
+        }
+        else if (noticeKey is not null)
+        {
+            <span class="muted">@Loc[noticeKey]</span>
+        }
+    </div>
+
+    @if (error != MoveSetError.None)
+    {
+        <p class="notice" role="alert">@Loc[$"error.{error}"] @Loc["settings.notApplied"]</p>
+    }
+
+    <ol class="move-list">
+        @for (var i = 0; i < rows.Count; i++)
+        {
+            var index = i;
+            var row = rows[i];
+            <MoveRow @key="row.Id"
+                     Move="row"
+                     Index="index"
+                     Count="rows.Count"
+                     Beats="BeatsOf(index)"
+                     IsDropTarget="@(dragIndex is not null && overIndex == index && dragIndex != index)"
+                     IsDragging="@(dragIndex == index)"
+                     OnRename="@(name => Rename(row.Id, name))"
+                     OnReorder="@(target => Reorder(index, target))"
+                     OnDragStart="@(() => dragIndex = index)"
+                     OnDragEnter="@(() => overIndex = index)"
+                     OnDrop="@(() => Drop(index))"
+                     OnDragEnd="EndDrag" />
+        }
+    </ol>
+
+    <div class="actions">
+        <button type="button" class="button" disabled="@busy" @onclick="Reset">
+            <UiIcon Name="UiIconName.Reset" Size="16" />
+            <span>@Loc["settings.reset"]</span>
+        </button>
+    </div>
+</section>
