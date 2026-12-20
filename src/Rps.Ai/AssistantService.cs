@@ -23,7 +23,7 @@ public sealed class AssistantService(GeminiClient gemini)
         {
             ["language"] = Languages.DisplayName(language),
             ["count"] = moves.Count.ToString(CultureInfo.InvariantCulture),
-            ["winChance"] = $"{moves.Count - 1}/{2 * moves.Count}",
+            ["winChance"] = $"{(moves.Count - 1) / 2}/{moves.Count}",
             ["drawChance"] = $"1/{moves.Count}",
             ["rules"] = DescribeRules(moves, rules)
         });
@@ -49,7 +49,8 @@ public sealed class AssistantService(GeminiClient gemini)
 
         var lines = Enumerable.Range(0, moves.Count)
             .Where(index => IsNamed(question, Name(index)))
-            .Select(index => $"{Name(index)}: beats {List(rules.Beaten(index))}; loses to {List(rules.Beating(index))}.")
+            .Select(index => $"{Name(index)} beats these moves, they lose to {Name(index)}: {List(rules.Beaten(index))}.\n" +
+                $"{Name(index)} loses to these moves, they beat {Name(index)}: {List(rules.Beating(index))}.")
             .ToList();
 
         return lines.Count == 0 ? "" : $"\n<named>\n{string.Join("\n", lines)}\n</named>";
