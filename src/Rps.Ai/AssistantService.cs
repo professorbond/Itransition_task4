@@ -8,6 +8,8 @@ namespace Rps.Ai;
 
 public sealed class AssistantService(GeminiClient gemini)
 {
+    private const int MaxComparedMoves = 6;
+
     private static readonly JsonSerializerOptions JsonOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     public Task<string> AskAsync(string question, string language, MoveSet moves, CancellationToken ct)
@@ -25,6 +27,7 @@ public sealed class AssistantService(GeminiClient gemini)
             ["count"] = moves.Count.ToString(CultureInfo.InvariantCulture),
             ["winChance"] = $"{(moves.Count - 1) / 2}/{moves.Count}",
             ["drawChance"] = $"1/{moves.Count}",
+            ["half"] = ((moves.Count - 1) / 2).ToString(CultureInfo.InvariantCulture),
             ["rules"] = DescribeRules(moves, rules)
         });
 
@@ -36,7 +39,7 @@ public sealed class AssistantService(GeminiClient gemini)
         {
             move = Name(index),
             beats = rules.Beaten(index).Select(Name),
-            losesTo = rules.Beating(index).Select(Name)
+            beatenBy = rules.Beating(index).Select(Name)
         });
 
         return JsonSerializer.Serialize(new { order = moves.Names, rules = table }, JsonOptions);
@@ -47,14 +50,36 @@ public sealed class AssistantService(GeminiClient gemini)
         string Name(int index) => moves.Moves[index].Name;
         string List(IEnumerable<int> indexes) => string.Join(", ", indexes.Select(Name));
 
-        var lines = Enumerable.Range(0, moves.Count)
-            .Where(index => IsNamed(question, Name(index)))
-            .Select(index => $"{Name(index)} beats these moves, they lose to {Name(index)}: {List(rules.Beaten(index))}.\n" +
-                $"{Name(index)} loses to these moves, they beat {Name(index)}: {List(rules.Beating(index))}.")
+        string ListOrNone(IEnumerable<int> indexes)
+        {
+            var list = indexes.ToList();
+            return list.Count > 0 ? List(list) : "none";
+        }
+
+        var named = Enumerable.Range(0, moves.Count).Where(index => IsNamed(question, Name(index))).ToList();
+        if (named.Count == 0) return "";
+
+        var lines = named
+            .SelectMany(index => new[]
+            {
+                $"{Name(index)} beats these moves, they lose to {Name(index)}: {List(rules.Beaten(index))}.",
+                $"{Name(index)} loses to these moves, they beat {Name(index)}: {List(rules.Beating(index))}."
+            })
             .ToList();
 
-        return lines.Count == 0 ? "" : $"\n<named>\n{string.Join("\n", lines)}\n</named>";
+        if (named.Count is > 1 and <= MaxComparedMoves)
+        {
+            lines.AddRange(named.SelectMany((first, position) => named.Skip(position + 1)
+                .Select(second => $"{Name(first)} against {Name(second)}: {Name(Winner(rules, first, second))} wins.")));
+            lines.Add($"Moves that beat all of {List(named)}: {ListOrNone(named.Select(rules.Beating).Aggregate((all, next) => all.Intersect(next)))}.");
+            lines.Add($"Moves that lose to all of {List(named)}: {ListOrNone(named.Select(rules.Beaten).Aggregate((all, next) => all.Intersect(next)))}.");
+        }
+
+        return $"\n<named>\n{string.Join("\n", lines)}\n</named>";
     }
+
+    private static int Winner(RuleBook rules, int first, int second) =>
+        rules.Resolve(first, second) == Outcome.Win ? first : second;
 
     private static bool IsNamed(string question, string name)
     {
