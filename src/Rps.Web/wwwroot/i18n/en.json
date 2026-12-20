@@ -74,7 +74,7 @@
   "error.Duplicate": "Names must differ, letter case is ignored.",
 
   "assistant.title": "Assistant",
-  "assistant.lead": "Ask about the current moves, rules or strategy. Answers are written by Gemini from the rules of your current list.",
+  "assistant.lead": "Ask about the current moves, rules or strategy, or about anything else. Answers are written by Gemini, which takes the game rules from your current list.",
   "assistant.label": "Question",
   "assistant.send": "Ask",
   "assistant.examples": "Try asking",
