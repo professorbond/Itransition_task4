@@ -13,13 +13,6 @@ public sealed class GeminiClient(HttpClient http, IOptions<GeminiOptions> option
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(settings.ApiKey);
 
-    public Task<string> GenerateTextAsync(string system, string user, double temperature, CancellationToken ct) =>
-        GenerateAsync(system, user, new JsonObject
-        {
-            ["temperature"] = temperature,
-            ["responseMimeType"] = "text/plain"
-        }, ct);
-
     public Task<string> GenerateJsonAsync(string system, string user, JsonObject schema, double temperature, CancellationToken ct) =>
         GenerateAsync(system, user, new JsonObject
         {
