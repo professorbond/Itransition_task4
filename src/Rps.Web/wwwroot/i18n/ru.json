@@ -6,8 +6,7 @@
   "nav.assistant": "Помощник",
   "nav.language": "Язык интерфейса",
   "nav.otherLanguage": "Другой",
-  "nav.translating": "Перевожу интерфейс",
-  "nav.translationFailed": "Не получилось перевести, попробуйте позже",
+  "nav.languageFailed": "Не удалось загрузить язык, попробуйте ещё раз",
   "notFound.title": "Страница не найдена",
   "notFound.lead": "По этому адресу ничего нет.",
 

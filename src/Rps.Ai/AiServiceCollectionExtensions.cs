@@ -13,6 +13,5 @@ public static class AiServiceCollectionExtensions
         services.AddHttpClient<GeminiClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
         services.AddScoped<AiNameGenerator>();
         services.AddScoped<AssistantService>();
-        services.AddScoped<InterfaceTranslator>();
     }
 }

@@ -2,7 +2,7 @@ namespace Rps.Domain;
 
 public static class Languages
 {
-    public const string English = "en";
+    private const string English = "en";
     public const string Russian = "ru";
 
     public static IReadOnlyList<Language> All { get; } =

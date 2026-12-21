@@ -6,8 +6,7 @@
   "nav.assistant": "Assistant",
   "nav.language": "Interface language",
   "nav.otherLanguage": "Other",
-  "nav.translating": "Translating the interface",
-  "nav.translationFailed": "Could not translate, try again later",
+  "nav.languageFailed": "Could not load this language, try again",
   "notFound.title": "Page not found",
   "notFound.lead": "There is nothing at this address.",
 

@@ -14,8 +14,6 @@ public sealed class Localizer(HttpClient http, BrowserStorage storage)
 
     public string Language { get; private set; } = Languages.ClosestBuiltIn(CultureInfo.CurrentUICulture.Name);
 
-    public string? PendingLanguage { get; private set; }
-
     public event Action? Changed;
 
     public string this[string key] =>
@@ -23,14 +21,9 @@ public sealed class Localizer(HttpClient http, BrowserStorage storage)
 
     public async Task InitializeAsync()
     {
-        foreach (var language in Languages.BuiltIn)
-            texts[language] = await http.GetFromJsonAsync<Dictionary<string, string>>($"i18n/{language}.json") ?? [];
-
         var saved = await storage.ReadAsync(StorageKey);
-        if (saved is null || !Languages.IsKnown(saved)) return;
-
-        if (Languages.IsBuiltIn(saved)) Language = saved;
-        else PendingLanguage = saved;
+        if (saved is not null && Languages.IsKnown(saved) && await LoadAsync(saved)) Language = saved;
+        else await LoadAsync(Language);
     }
 
     public string Format(string key, params object[] args) =>
@@ -38,8 +31,7 @@ public sealed class Localizer(HttpClient http, BrowserStorage storage)
 
     public async Task<bool> SetLanguageAsync(string language)
     {
-        PendingLanguage = null;
-        if (!texts.ContainsKey(language) && !await LoadTranslationAsync(language)) return false;
+        if (!texts.ContainsKey(language) && !await LoadAsync(language)) return false;
 
         await storage.WriteAsync(StorageKey, language);
         if (language == Language) return true;
@@ -49,11 +41,11 @@ public sealed class Localizer(HttpClient http, BrowserStorage storage)
         return true;
     }
 
-    private async Task<bool> LoadTranslationAsync(string language)
+    private async Task<bool> LoadAsync(string language)
     {
         try
         {
-            var table = await http.GetFromJsonAsync<Dictionary<string, string>>($"api/translations/{language}");
+            var table = await http.GetFromJsonAsync<Dictionary<string, string>>($"i18n/{language}.json");
             if (table is null) return false;
 
             texts[language] = table;

@@ -16,6 +16,5 @@ public static class ServiceRegistration
         services.AddSingleton<RoundStore>();
         services.AddSingleton<RandomNameGenerator>();
         services.AddScoped<MoveNameService>();
-        services.AddScoped<TranslationService>();
     }
 }

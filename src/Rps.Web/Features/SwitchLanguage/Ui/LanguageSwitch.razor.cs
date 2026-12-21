@@ -14,12 +14,9 @@ public partial class LanguageSwitch
 
     private string? OtherClass => OtherLanguage.Length > 0 ? "selected" : null;
 
-    private string StatusText => busy ? Loc["nav.translating"] : failed ? Loc["nav.translationFailed"] : "";
+    private string StatusText => failed ? Loc["nav.languageFailed"] : "";
 
     private string IsPressed(string language) => language == Loc.Language ? "true" : "false";
-
-    protected override Task OnInitializedAsync() =>
-        Loc.PendingLanguage is { } language ? SelectAsync(language) : Task.CompletedTask;
 
     private async Task SelectAsync(string language)
     {
