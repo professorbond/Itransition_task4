@@ -22,9 +22,10 @@ public sealed class AssistantController(AssistantService assistant, ILogger<Assi
         if (!MoveSet.TryCreate(request.Moves, out var moves, out var error))
             return Problem(title: error.ToString(), statusCode: StatusCodes.Status400BadRequest);
 
+        var history = (request.History ?? []).TakeLast(AskRequest.MaxHistoryLength).ToArray();
         try
         {
-            return new AskResponse(await assistant.AskAsync(question, request.Language, moves, ct));
+            return new AskResponse(await assistant.AskAsync(question, request.Language, moves, history, ct));
         }
         catch (GeminiException ex)
         {

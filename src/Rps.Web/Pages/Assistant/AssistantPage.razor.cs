@@ -1,5 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.Components;
+using Rps.Contracts;
+using Rps.Domain;
 using Rps.Web.Shared.Api;
 using Rps.Web.Entities.Chat.Api;
 using Rps.Web.Entities.Chat.Model;
@@ -33,6 +35,13 @@ public partial class AssistantPage
         }
     }
 
+    private IReadOnlyList<ChatTurn> History =>
+        messages.Zip(messages.Skip(1))
+            .Where(pair => pair is { First.FromUser: true, Second: { FromUser: false, ErrorKey: null } })
+            .Select(pair => new ChatTurn(pair.First.Text, pair.Second.Text))
+            .TakeLast(AskRequest.MaxHistoryLength)
+            .ToArray();
+
     private Task SubmitAsync() => AskAsync(question);
 
     private async Task AskAsync(string text)
@@ -40,13 +49,14 @@ public partial class AssistantPage
         text = text.Trim();
         if (busy || text.Length == 0) return;
 
+        var history = History;
         messages.Add(new ChatMessage(true, text));
         question = "";
         busy = true;
 
         try
         {
-            var answer = await AssistantApi.AskAsync(text, Loc.Language, State.Names);
+            var answer = await AssistantApi.AskAsync(text, Loc.Language, State.Names, history);
             messages.Add(new ChatMessage(false, answer));
         }
         catch (ApiException ex)

@@ -11,6 +11,7 @@ public sealed class AssistantService(GeminiClient gemini)
 {
     private const string LanguageReminder = "\nWrite \"answer\" in the language of the question above.";
     private const int MaxComparedMoves = 6;
+    private const int MaxHistoryTextLength = 1000;
     private const char FirstUnspacedScript = '\u0E00';
 
     private static readonly JsonSerializerOptions JsonOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
@@ -28,11 +29,13 @@ public sealed class AssistantService(GeminiClient gemini)
         ["propertyOrdering"] = new JsonArray("fact", "questionLanguage", "answer")
     };
 
-    public async Task<string> AskAsync(string question, string language, MoveSet moves, CancellationToken ct)
+    public async Task<string> AskAsync(
+        string question, string language, MoveSet moves, IReadOnlyList<ChatTurn> history, CancellationToken ct)
     {
         var rules = new RuleBook(moves.Count);
         var system = BuildSystemPrompt(language, moves, rules);
-        var user = DescribeNamedMoves(question, moves, rules) + PromptTemplate.AsData("question", question) + LanguageReminder;
+        var named = DescribeNamedMoves(FindDiscussedMoves(question, history, moves), moves, rules);
+        var user = DescribeHistory(history) + named + PromptTemplate.AsData("question", question) + LanguageReminder;
         var reply = await gemini.GenerateJsonAsync(system, user, Schema, temperature: 0.2, ct);
         return ExtractAnswer(reply);
     }
@@ -61,6 +64,17 @@ public sealed class AssistantService(GeminiClient gemini)
             ["rules"] = DescribeRules(moves, rules)
         });
 
+    private static string DescribeHistory(IReadOnlyList<ChatTurn> history)
+    {
+        if (history.Count == 0) return "";
+
+        var lines = history.SelectMany(turn => new[] { $"User: {Shorten(turn.Question)}", $"Assistant: {Shorten(turn.Answer)}" });
+        return PromptTemplate.AsData("history", string.Join("\n", lines)) + "\n";
+    }
+
+    private static string Shorten(string text) =>
+        text.Length > MaxHistoryTextLength ? text[..MaxHistoryTextLength] : text;
+
     private static string DescribeRules(MoveSet moves, RuleBook rules)
     {
         string Name(int index) => moves.Moves[index].Name;
@@ -75,7 +89,20 @@ public sealed class AssistantService(GeminiClient gemini)
         return JsonSerializer.Serialize(new { order = moves.Names, rules = table }, JsonOptions);
     }
 
-    private static string DescribeNamedMoves(string question, MoveSet moves, RuleBook rules)
+    private static IReadOnlyList<int> FindDiscussedMoves(string question, IReadOnlyList<ChatTurn> history, MoveSet moves)
+    {
+        var named = FindNamedMoves(question, moves);
+        if (named.Count > 0 || history.Count == 0) return named;
+
+        var previous = history[^1];
+        var discussed = FindNamedMoves($"{previous.Question} {previous.Answer}", moves);
+        return discussed.Count <= MaxComparedMoves ? discussed : FindNamedMoves(previous.Question, moves);
+    }
+
+    private static IReadOnlyList<int> FindNamedMoves(string text, MoveSet moves) =>
+        Enumerable.Range(0, moves.Count).Where(index => IsNamed(text, moves.Moves[index].Name)).ToArray();
+
+    private static string DescribeNamedMoves(IReadOnlyList<int> named, MoveSet moves, RuleBook rules)
     {
         string Name(int index) => moves.Moves[index].Name;
         string List(IEnumerable<int> indexes) => string.Join(", ", indexes.Select(Name));
@@ -91,7 +118,6 @@ public sealed class AssistantService(GeminiClient gemini)
             return list.Count > 0 ? List(list) : "none";
         }
 
-        var named = Enumerable.Range(0, moves.Count).Where(index => IsNamed(question, Name(index))).ToList();
         if (named.Count == 0) return "";
 
         var lines = named
@@ -113,11 +139,11 @@ public sealed class AssistantService(GeminiClient gemini)
         return $"<named>\n{string.Join("\n", lines)}\n</named>\n";
     }
 
-    private static bool IsNamed(string question, string name)
+    private static bool IsNamed(string text, string name)
     {
         var stem = name.Length >= 5 ? name[..^2] : name;
         var boundary = name[0] < FirstUnspacedScript ? @"(?<!\w)" : "";
-        return Regex.IsMatch(question, boundary + Regex.Escape(stem), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        return Regex.IsMatch(text, boundary + Regex.Escape(stem), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     }
 
     private sealed record AssistantReply(string? Answer);
