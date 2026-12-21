@@ -18,6 +18,9 @@ public partial class LanguageSwitch
 
     private string IsPressed(string language) => language == Loc.Language ? "true" : "false";
 
+    protected override Task OnInitializedAsync() =>
+        Loc.PendingLanguage is { } language ? SelectAsync(language) : Task.CompletedTask;
+
     private async Task SelectAsync(string language)
     {
         if (busy || language.Length == 0) return;
