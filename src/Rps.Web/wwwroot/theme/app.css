@@ -225,14 +225,28 @@ h1:focus-visible {
     border-bottom-color: var(--accent);
 }
 
+.language-panel {
+    position: relative;
+    margin-left: auto;
+}
+
+.language-status {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    right: 0;
+    color: var(--muted);
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
 .language-switch {
     display: flex;
-    margin-left: auto;
     border: 1px solid var(--line);
     border-radius: var(--radius);
 }
 
-.language-switch button {
+.language-switch button,
+.language-switch select {
     min-width: 2.75rem;
     height: 2rem;
     padding: 0 0.625rem;
@@ -246,11 +260,22 @@ h1:focus-visible {
     cursor: pointer;
 }
 
-.language-switch button + button {
+.language-switch button + button,
+.language-switch select {
     border-left: 1px solid var(--line);
 }
 
-.language-switch button[aria-pressed="true"] {
+.language-switch select {
+    max-width: 7.5rem;
+}
+
+.language-switch option {
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.language-switch button[aria-pressed="true"],
+.language-switch select.selected {
     background: var(--ink);
     color: var(--paper);
 }
@@ -907,8 +932,14 @@ h1:focus-visible {
         padding-top: 2rem;
     }
 
-    .language-switch {
+    .language-panel {
         margin-left: 0;
+    }
+
+    .language-status {
+        position: static;
+        display: block;
+        white-space: normal;
     }
 
     .site-header-inner {

@@ -5,6 +5,9 @@
   "nav.settings": "Moves",
   "nav.assistant": "Assistant",
   "nav.language": "Interface language",
+  "nav.otherLanguage": "Other",
+  "nav.translating": "Translating the interface",
+  "nav.translationFailed": "Could not translate, try again later",
   "notFound.title": "Page not found",
   "notFound.lead": "There is nothing at this address.",
 
@@ -74,7 +77,7 @@
   "error.Duplicate": "Names must differ, letter case is ignored.",
 
   "assistant.title": "Assistant",
-  "assistant.lead": "Ask about the current moves, rules or strategy, or about anything else. Answers are written by Gemini, which takes the game rules from your current list.",
+  "assistant.lead": "Ask about the current moves, rules or strategy, or about anything else. Gemini answers in the language of your question and takes the game rules from your current list.",
   "assistant.label": "Question",
   "assistant.send": "Ask",
   "assistant.examples": "Try asking",

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Rps.Ai;
 using Rps.Domain;
 
@@ -21,5 +22,9 @@ public sealed class MoveNameService(AiNameGenerator ai, RandomNameGenerator rand
     }
 
     private static bool IsValid(string name) =>
-        name.Length is > 0 and <= MoveSet.MaxNameLength && name.All(c => char.IsLetter(c) || c is ' ' or '-');
+        name.Length is > 0 and <= MoveSet.MaxNameLength && name.All(IsNameCharacter);
+
+    private static bool IsNameCharacter(char c) =>
+        char.IsLetter(c) || c is ' ' or '-' ||
+        char.GetUnicodeCategory(c) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark;
 }

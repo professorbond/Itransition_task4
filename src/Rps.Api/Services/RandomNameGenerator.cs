@@ -9,7 +9,7 @@ public sealed class RandomNameGenerator
 
     public IReadOnlyList<string> Generate(int count, IReadOnlyCollection<string> existing, string language)
     {
-        var locale = Languages.Normalize(language);
+        var locale = Languages.ClosestBuiltIn(language);
         var faker = new Faker(locale);
         var taken = new HashSet<string>(existing, StringComparer.OrdinalIgnoreCase);
         var names = new List<string>(count);
